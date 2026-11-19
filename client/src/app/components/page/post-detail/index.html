@@ -17,7 +17,7 @@
     <!-- Tags -->
     <div class="flex flex-wrap gap-2 mb-6">
         @for (tag of p.tags; track tag.id) {
-        <a [routerLink]="['/tag', tag.slug]"
+        <a [routerLink]="['/blog']" [queryParams]="{ tag: tag.slug }"
             class="font-mono text-xs px-2 py-0.5 border tracking-widest uppercase hover:opacity-80 transition-opacity"
             [style.borderColor]="tag.color + '60'" [style.color]="tag.color"
             [style.backgroundColor]="tag.color + '12'">{{ tag.name }}</a>
@@ -70,15 +70,17 @@
         <article>
             <div class="fi-prose" [innerHTML]="renderedContent()"></div>
 
-            <!-- Post reactions React island -->
+            <!-- Server-backed reactions are not available for bundled essays. -->
+            @if (!isLocalEssay(p.slug)) {
             <div class="mt-12">
                 <app-bridge componentName="PostReactions" [props]="reactionProps()" />
             </div>
 
-            <!-- Comments React island -->
+            <!-- Comments require a persistent backend. -->
             <div class="mt-16">
                 <app-bridge componentName="CommentThread" [props]="{ postSlug: p.slug }" />
             </div>
+            }
         </article>
 
         <!-- Sidebar -->
@@ -105,7 +107,7 @@
                 <div class="font-mono text-xs text-fi-muted uppercase tracking-widest">Filed under</div>
                 <div class="flex flex-wrap gap-2">
                     @for (tag of p.tags; track tag.id) {
-                    <a [routerLink]="['/tag', tag.slug]" class="font-mono text-xs px-2 py-0.5 border tracking-wider"
+                    <a [routerLink]="['/blog']" [queryParams]="{ tag: tag.slug }" class="font-mono text-xs px-2 py-0.5 border tracking-wider"
                         [style.borderColor]="tag.color + '40'" [style.color]="tag.color">{{ tag.name }}</a>
                     }
                 </div>

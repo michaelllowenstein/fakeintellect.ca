@@ -8,7 +8,8 @@
     "start": "node dist/server.js",
     "migrate": "tsx src/db/migrate.ts",
     "seed": "tsx src/db/seed.ts",
-    "seed:posts": "tsx src/db/seed-posts.ts"
+    "seed:posts": "tsx src/db/seed-posts.ts",
+    "publish:essays": "tsx src/db/publish-essays.ts"
   },
   "dependencies": {
     "@fakeintellect/types": "*",

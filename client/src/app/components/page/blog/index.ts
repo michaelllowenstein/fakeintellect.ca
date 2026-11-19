@@ -33,10 +33,10 @@ export class BlogPage implements OnInit {
 
   ngOnInit() {
     // Watch for tag param changes
-    this.route.params
+    this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
-        this.activeTag.set(params['slug']);
+        this.activeTag.set(params.get('tag') ?? undefined);
         this.page.set(1);
         this.load();
       });
@@ -90,3 +90,4 @@ export class BlogPage implements OnInit {
       });
   }
 }
+

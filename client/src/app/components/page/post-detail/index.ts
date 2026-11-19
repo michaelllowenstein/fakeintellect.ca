@@ -9,6 +9,7 @@ import { Bridge } from '../../ui/bridge';
 import { Postcard } from '../../ui/postcard';
 import type { Post, PostSummary } from '@fakeintellect/types';
 import { marked } from 'marked';
+import { isLocalEssay } from '../../../content/local-essays';
 
 @Component({
   selector: 'app-post-detail',
@@ -94,6 +95,7 @@ import { marked } from 'marked';
   ],
 })
 export class PostDetailPage implements OnInit {
+  readonly isLocalEssay = isLocalEssay;
   private readonly route = inject(ActivatedRoute);
   private readonly postsService = inject(PostsService);
   private readonly sanitizer = inject(DomSanitizer);
@@ -169,3 +171,4 @@ export class PostDetailPage implements OnInit {
       });
   }
 }
+
