@@ -9,7 +9,7 @@
  * and gets the right transport automatically.
  * ═══════════════════════════════════════════════════════════════════════════════
  */
-
+import { Pool } from 'pg';
 import type { PoolClient, QueryResult, QueryResultRow } from 'pg';
 
 const isServerless = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
@@ -20,6 +20,16 @@ const isServerless = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NA
 // transport is active.
 
 let pool: InstanceType<typeof import('pg').Pool> | null = null;
+let poolPromise: Promise<Pool> | null = null;
+
+// export const pool: InstanceType<typeof import('pg').Pool> | null = new Pool({
+//   connectionString: process.env.DATABASE_URL,
+//   // Hosted DBs need SSL; local Docker usually doesn't.
+//   ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false,
+//   connectionTimeoutMillis: 5_000,   // fail fast instead of stalling page loads
+//   idleTimeoutMillis: 30_000,
+//   max: 10,
+// });
 
 async function createPool() {
   if (!process.env.DATABASE_URL) {
@@ -45,8 +55,6 @@ async function createPool() {
       max: 1,
       idleTimeoutMillis: 5_000,
       connectionTimeoutMillis: 10_000,
-      // Neon serverless driver handles SSL internally via the
-      // WebSocket proxy — no need for ssl config here.
     }) as any;
   } else {
     // ── Local / Docker: standard TCP pool (pg) ──────────────────────
@@ -54,9 +62,10 @@ async function createPool() {
 
     pool = new PgPool({
       connectionString: process.env.DATABASE_URL,
-      max: 20,
+      max: 10,
       idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
+      connectionTimeoutMillis: 15_000, // Neon cold start can exceed 5s
+      keepAlive: true,
       ssl: process.env.DATABASE_URL.includes('neon.tech')
         ? { rejectUnauthorized: false }
         : false,
@@ -68,7 +77,7 @@ async function createPool() {
     console.error('Unexpected pg client error', err);
   });
 
-  return pool;
+  return pool!;
 }
 
 export function getPool() {
@@ -88,12 +97,13 @@ export function getPool() {
  * Call this in your Fastify `buildApp()` or serverless handler bootstrap.
  */
 export async function ensurePool() {
-  if (!pool) {
-    await createPool();
-  }
-  return pool!;
+  if (pool) return pool;
+  poolPromise ??= createPool().catch((err) => {
+    poolPromise = null; // allow a retry after a failed init
+    throw err;
+  });
+  return poolPromise;
 }
-
 // ── Query helpers (unchanged API) ─────────────────────────────────────────────
 
 export async function query<T extends QueryResultRow = QueryResultRow>(
@@ -135,6 +145,18 @@ export async function withTransaction<T>(
     throw err;
   } finally {
     client.release();
+  }
+}
+
+export async function warmPool(retries = 3): Promise<void> {
+  for (let i = 1; i <= retries; i++) {
+    try {
+      await query('select 1');
+      return;
+    } catch (err) {
+      if (i === retries) throw err;
+      console.warn(`[db] warm-up attempt ${i} failed, retrying…`);
+    }
   }
 }
 
