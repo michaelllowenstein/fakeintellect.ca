@@ -33,3 +33,5 @@ docker/ssl/
 docker/postgres-data/
 .vercel
 .env*
+
+patch/

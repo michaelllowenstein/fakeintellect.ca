@@ -150,3 +150,14 @@ CREATE TRIGGER trg_authors_updated_at
 CREATE TRIGGER trg_comments_updated_at
   BEFORE UPDATE ON comments
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- Newsletter lifecycle (additive, repeatable)
+ALTER TABLE newsletter_subscribers ADD COLUMN IF NOT EXISTS confirmation_hash TEXT;
+ALTER TABLE newsletter_subscribers ADD COLUMN IF NOT EXISTS confirmation_expires_at TIMESTAMPTZ;
+ALTER TABLE newsletter_subscribers ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
+ALTER TABLE newsletter_subscribers ADD COLUMN IF NOT EXISTS unsubscribed_at TIMESTAMPTZ;
+ALTER TABLE newsletter_subscribers ADD COLUMN IF NOT EXISTS unsubscribe_hash TEXT;
+ALTER TABLE newsletter_subscribers ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;
+ALTER TABLE newsletter_subscribers ADD COLUMN IF NOT EXISTS last_requested_at TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS newsletter_confirmation_hash_idx ON newsletter_subscribers(confirmation_hash);
+CREATE UNIQUE INDEX IF NOT EXISTS newsletter_unsubscribe_hash_idx ON newsletter_subscribers(unsubscribe_hash);
