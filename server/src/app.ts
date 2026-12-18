@@ -3,7 +3,8 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { postsRoutes } from './routes/posts';
-import { tagsRoutes, newsletterRoutes } from './routes/tags';
+import { tagsRoutes } from './routes/tags';
+import { newsletterRoutes } from './routes/newsletter';
 import { logger } from './utils/logger';
 
 export function buildApp(): FastifyInstance {
