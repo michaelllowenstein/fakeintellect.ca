@@ -13,10 +13,13 @@
     "dev:web": "npm run start --workspace=client",
     "build": "npm run build --workspace=packages/types && npm run build --workspace=server && npm run build --workspace=client",
     "migrate": "npm run migrate --workspace=server",
-    "seed": "npm run seed --workspace=server"
+    "seed": "npm run seed --workspace=server",
+    "test:newsletter": "playwright test tests/newsletter.spec.ts --workers=1",
+    "mocksubscriber": "node scripts/mocksubscriber.js"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "@playwright/test": "^1.51.0"
   }
 }
