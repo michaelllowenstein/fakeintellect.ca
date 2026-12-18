@@ -3,13 +3,15 @@ import React, { useState } from 'react';
 type State = 'idle' | 'loading' | 'success' | 'error';
 
 export default function NewsletterSignup() {
+  const [consent, setConsent] = useState(false);
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [state, setState] = useState<State>('idle');
   const [message, setMessage] = useState('');
 
   const handleSubmit = async () => {
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (state === 'loading') return;
+    if (!consent || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setState('error');
       setMessage('A valid email is required. We promise not to be annoying.');
       return;
@@ -20,7 +22,7 @@ export default function NewsletterSignup() {
       const res = await fetch('/api/v1/newsletter/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name }),
+        body: JSON.stringify({ email, name, consent }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -97,7 +99,7 @@ export default function NewsletterSignup() {
             background: `${accentColor}10`,
           }}>
             <span style={{ color: accentColor, fontSize: '1.5rem' }}>✓</span>
-            <span style={{
+            <span role="status" style={{
               fontFamily: 'ui-monospace, monospace', fontSize: '0.875rem', color: '#e8e6e1'
             }}>
               {message}
@@ -127,6 +129,7 @@ export default function NewsletterSignup() {
             <div style={{ display: 'flex', gap: '0.75rem' }}>
               <input
                 type="email"
+                aria-label="Newsletter email"
                 placeholder="your@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -147,7 +150,7 @@ export default function NewsletterSignup() {
               />
               <button
                 onClick={handleSubmit}
-                disabled={state === 'loading'}
+                disabled={state === 'loading' || !consent}
                 style={{
                   background: state === 'loading' ? 'rgba(163,230,53,0.5)' : accentColor,
                   color: '#0a0a0a',
@@ -166,6 +169,7 @@ export default function NewsletterSignup() {
               </button>
             </div>
 
+            <label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> I agree to receive newsletter emails. I can unsubscribe anytime.</label>
             {state === 'error' && (
               <p style={{ color: '#ef4444', fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem' }}>
                 {message}
